@@ -4,6 +4,7 @@ import { settings, put, wipe, importAll, store, requestPersist } from './db.js';
 import { MORNING, EVENING, WEEKLY, SIDE_EFFECT_GROUPS, allSideEffects } from './schema.js';
 import { sectionItems, customToItem } from './forms.js';
 import { go, render } from './app.js';
+import { APP_VERSION } from './version.js';
 import { today, addDays, startDate, parse } from './dates.js';
 
 export function settingsView() {
@@ -33,8 +34,18 @@ export function settingsView() {
       st.lastBackup ? h('p', { class: 'fine' }, `Last backup: ${st.lastBackup.slice(0, 10)}`) : h('p', { class: 'fine' }, 'No backup yet. Back up weekly and keep the file somewhere private.'),
       h('label', { class: 'btn secondary block file-btn' }, 'Restore from a backup', h('input', { type: 'file', accept: '.json,application/json', onchange: restore })),
       h('button', { type: 'button', class: 'btn danger-quiet block', onclick: deleteAll }, 'Delete all data on this phone')),
-    h('p', { class: 'fine center' }, 'Personal tracking tool, not a medical device. Version 1.0'),
+    h('div', { class: 'card' }, h('h3', null, 'App version'),
+      h('p', null, `You’re using version ${APP_VERSION}.`),
+      h('button', { type: 'button', class: 'btn secondary block', onclick: getLatest }, 'Get the latest version'),
+      h('p', { class: 'fine' }, 'Updates never change or remove your entries.')),
+    h('p', { class: 'fine center' }, 'Personal tracking tool, not a medical device.'),
   );
+}
+
+async function getLatest() {
+  toast('Checking for updates…');
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
+  setTimeout(() => location.reload(), 800);
 }
 
 function weekdayName() { return parse(addDays(startDate(), 6)).toLocaleDateString('en-US', { weekday: 'long' }) + 's'; }

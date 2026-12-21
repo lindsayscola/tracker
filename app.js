@@ -188,5 +188,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 (async () => {
   await loadAll();
   render();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // When a new version takes over, reload once so the new files are used straight away.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloaded) return;
+      // Never interrupt a check-in or quick log in progress; the update applies next time instead.
+      if (/^#\/(log|morning|evening|weekly|baseline|report)/.test(location.hash)) return;
+      reloaded = true; flush().then(() => location.reload()); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  }
 })();
