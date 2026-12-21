@@ -1,6 +1,6 @@
 // Check-in screens (morning, evening, weekly, baseline) and quick logs.
 import { h, rating, choice, multi, numberInput, textArea, toast, yesno } from './ui.js';
-import { MORNING, EVENING, WEEKLY, BASELINE, NAP_EVENTS, VOLUMES, RELIEF, MOMENT_TYPES, MOMENT_TAGS, FIRST_IDEAS, CAT_SYMPTOMS, CAT_TRIGGERS, allSideEffects } from './schema.js';
+import { MORNING, EVENING, WEEKLY, BASELINE, NAP_EVENTS, VOLUMES, RELIEF, MOMENT_TYPES, MOMENT_TAGS, FIRST_IDEAS, NAP_EVENT_IS_NAP, CAT_SYMPTOMS, CAT_TRIGGERS, allSideEffects } from './schema.js';
 import { get, put, del, saveSoon, flush, settings } from './db.js';
 import { renderSections, uiState } from './forms.js';
 import { applyAuto, derivedEvening, quickLogs, bathroomSafety, essTotal } from './analysis.js';
@@ -132,11 +132,11 @@ export function quickLogView(kind, id) {
       const warn = bathroomSafety(q); if (warn) f.push(h('div', { class: 'alert urgent' }, warn));
     }
     if (kind === 'nap') {
-      f.push(Q('What happened?', choice(NAP_EVENTS, q.event, (v) => set('event', v), true)));
+      f.push(Q('What happened?', choice(NAP_EVENTS, q.event, (v) => set('event', v))));
       if (q.event) {
         f.push(Q('How sleepy were you?', rating(sev10('Slightly', 'Irresistible'), q.severity, (v) => set('severity', v))));
-        f.push(dur());
-        if (['planned_nap', 'necessary_nap', 'unplanned_sleep'].includes(q.event))
+        f.push(dur(NAP_EVENT_IS_NAP.has(q.event) ? 'How long did you nap? (minutes)' : 'How long did it last? (minutes)'));
+        if (NAP_EVENT_IS_NAP.has(q.event))
           f.push(Q('How restorative was it?', rating({ type: 'rating', min: 1, max: 10, lo: 'Not restorative', hi: 'Fully restorative', good: 'up' }, q.restorative, (v) => set('restorative', v))));
         f.push(Q('Notes (optional)', textArea(q.notes, (v) => set('notes', v, true))));
       }

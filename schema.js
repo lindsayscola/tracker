@@ -252,7 +252,11 @@ export const BASELINE = [
 ];
 
 // ---------- Quick logs ----------
-export const NAP_EVENTS = [['planned_nap', 'Planned nap'], ['necessary_nap', 'Necessary nap'], ['unplanned_sleep', 'Unplanned sleep'], ['crash', 'Sleepiness crash (no sleep)'], ['microsleep', 'Microsleep']];
+export const NAP_EVENTS = [['sleepiness', 'Excessive sleepiness'], ['nap', 'Nap needed']];
+// Older event types are kept so earlier logs still display and count correctly.
+export const NAP_EVENT_LABELS = Object.fromEntries([...NAP_EVENTS, ['planned_nap', 'Planned nap'], ['necessary_nap', 'Necessary nap'], ['unplanned_sleep', 'Unplanned sleep'], ['crash', 'Sleepiness crash'], ['microsleep', 'Microsleep']]);
+export const NAP_EVENT_IS_NAP = new Set(['nap', 'planned_nap', 'necessary_nap', 'unplanned_sleep']);
+export const NAP_EVENT_IS_SLEEPINESS = new Set(['sleepiness', 'crash']);
 export const VOLUMES = [['drops', 'Drops'], ['small', 'Small amount'], ['normal', 'Normal amount'], ['large', 'Large amount']];
 export const RELIEF = [['complete', 'Completely'], ['partial', 'Partially'], ['none', 'No']];
 export const MOMENT_TYPES = [['improvement', 'Improvement'], ['worsening', 'Worsening symptom'], ['milestone', 'Personal milestone'], ['other', 'Other observation']];

@@ -7,7 +7,7 @@ import { reportsHome, reportView } from './report.js';
 import { settingsView, customizeView } from './settings.js';
 import { countAnswered, morning, evening, weekly, firstsSuggestions, quickLogs, insomniaFlag } from './analysis.js';
 import { today, addDays, treatmentDay, weekOf, completedWeeks, fmtLong, fmt, fmtTime, dayLabel, startDate, weekRange, fmtShort, daysIn } from './dates.js';
-import { NAP_EVENTS, MOMENT_TYPES, VOLUMES, MORNING, EVENING } from './schema.js';
+import { NAP_EVENT_LABELS, MOMENT_TYPES, VOLUMES, MORNING, EVENING } from './schema.js';
 
 export function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
@@ -100,7 +100,7 @@ function homeView() {
 
 function qlSummary(q) {
   if (q.kind === 'bathroom') return `Bathroom${q.urgency !== undefined ? ` · urgency ${q.urgency}` : ''}${q.volume ? ' · ' + Object.fromEntries(VOLUMES)[q.volume].toLowerCase() : ''}`;
-  if (q.kind === 'nap') return `${Object.fromEntries(NAP_EVENTS)[q.event] || 'Sleepiness'}${q.minutes ? ` · ${q.minutes} min` : ''}`;
+  if (q.kind === 'nap') return `${NAP_EVENT_LABELS[q.event] || 'Sleepiness'}${q.minutes ? ` · ${q.minutes} min` : ''}`;
   if (q.kind === 'symptom') return q.event === 'cataplexy' ? `Cataplexy${q.severity ? ' · ' + q.severity + '/10' : ''}` : q.event === 'side_effect' ? `Side effect${q.severity ? ' · ' + q.severity + '/10' : ''}` : `${q.symptomName || 'Symptom'}`;
   return (q.first ? '★ ' : '') + (q.text || 'Moment').slice(0, 50);
 }

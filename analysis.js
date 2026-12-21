@@ -18,7 +18,7 @@ export function quickLogs(from, to, kind) {
 }
 
 // ---------- Quick logs -> evening values ----------
-const NAP_KINDS = { planned_nap: 'planned', necessary_nap: 'necessary', unplanned_sleep: 'irresistible' };
+const NAP_KINDS = { nap: 'necessary', planned_nap: 'planned', necessary_nap: 'necessary', unplanned_sleep: 'irresistible' };
 
 export function derivedEvening(date) {
   const ql = quickLogs(date, date);
@@ -33,7 +33,7 @@ export function derivedEvening(date) {
     const r = mean(naps.map((n) => n.restorative));
     if (r !== null) out.nap_restorative = Math.round(r);
   }
-  const crashes = ql.filter((q) => q.kind === 'nap' && q.event === 'crash');
+  const crashes = ql.filter((q) => q.kind === 'nap' && (q.event === 'crash' || q.event === 'sleepiness'));
   if (crashes.length) {
     out.crash = 'yes';
     const t = new Date(crashes[0].ts);
@@ -142,7 +142,7 @@ export const METRICS = {
   nightmares: simple('nightmares', { label: 'Nightmares' }),
   nap_count: { id: 'nap_count', label: 'Naps per day', get: (d) => yesCount(d, 'napped', 'nap_count'), base: (b) => (num(b?.b_naps_week) !== null ? b.b_naps_week / 7 : null), good: 'down', min: 0, max: null },
   nap_minutes: { id: 'nap_minutes', label: 'Nap minutes per day', get: (d) => yesCount(d, 'napped', 'nap_minutes'), base: (b) => (num(b?.b_naps_week) !== null && num(b?.b_nap_minutes) !== null ? (b.b_naps_week / 7) * b.b_nap_minutes : null), good: 'down', min: 0, max: null, unit: 'min' },
-  crashes: { id: 'crashes', label: 'Sleepiness crashes per day', get: (d) => { const f = raw(d, 'crash'); if (f === 'no') return 0; if (f === 'yes') return Math.max(1, quickLogs(d, d, 'nap').filter((q) => q.event === 'crash').length); return null; }, base: (b) => (num(b?.b_crashes_week) !== null ? b.b_crashes_week / 7 : null), good: 'down', min: 0, max: null },
+  crashes: { id: 'crashes', label: 'Sleepiness crashes per day', get: (d) => { const f = raw(d, 'crash'); if (f === 'no') return 0; if (f === 'yes') return Math.max(1, quickLogs(d, d, 'nap').filter((q) => q.event === 'crash' || q.event === 'sleepiness').length); return null; }, base: (b) => (num(b?.b_crashes_week) !== null ? b.b_crashes_week / 7 : null), good: 'down', min: 0, max: null },
   microsleeps: { id: 'microsleeps', label: 'Microsleeps per day', get: (d) => yesCount(d, 'microsleep', 'micro_count'), base: () => null, good: 'down', min: 0, max: null },
   cat_count: { id: 'cat_count', label: 'Cataplexy episodes per day', get: (d) => yesCount(d, 'cataplexy', 'cat_count'), base: (b) => (num(b?.b_cat_week) !== null ? b.b_cat_week / 7 : null), good: 'down', min: 0, max: null },
   cat_severity: simple('cat_severity', { label: 'Cataplexy severity (on days with cataplexy)' }),
