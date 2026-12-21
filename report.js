@@ -32,7 +32,7 @@ export function reportsHome() {
 }
 
 // ---------- narrative ----------
-const EFFICACY = ['day_sleepiness', 'afternoon_sleepiness', 'phys_fatigue', 'mental_fatigue', 'nap_count', 'nap_minutes', 'crashes', 'microsleeps', 'cat_count', 'cat_severity', 'sleep_hours', 'sleep_quality', 'sleep_restorative', 'insom_onset', 'insom_maint', 'awakenings', 'hypnagogic', 'hypnopompic', 'sleep_paralysis'];
+const EFFICACY = ['day_sleepiness', 'afternoon_sleepiness', 'phys_fatigue', 'mental_fatigue', 'nap_count', 'nap_minutes', 'crashes', 'cat_count', 'cat_severity', 'sleep_hours', 'sleep_quality', 'sleep_restorative', 'insom_onset', 'insom_maint', 'awakenings', 'hypnagogic', 'hypnopompic', 'sleep_paralysis'];
 const NARR_METRICS = ['freedom', 'day_sleepiness', 'afternoon_sleepiness', 'phys_fatigue', 'mental_fatigue', 'cognition', 'mood_avg', 'sleep_quality', 'nap_minutes', 'crashes', 'cat_count', 'energy_left', 'spontaneity', 'daily_activities', 'interference', 'mental_effort', ...COG_METRICS];
 
 function textsInRange(from, to, field) {

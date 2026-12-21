@@ -165,8 +165,8 @@ export function dashboardView() {
       return [heatStrip(exp.map((s) => { const sm = seSummary(s.id, from, to); return { label: s.label, sub: `· ${sm.status}`, obs: seObservations(s.id, from, to) }; }), days),
         h('p', { class: 'fine' }, 'Each square is a day. A blank outline means no entry, which is never treated as “resolved”.')];
     }));
-    out.push(chartCard('naps', 'Naps, crashes and microsleeps', () => [
-      lineChart({ days, series: [{ label: 'Naps', points: series('nap_count', from, to) }, { label: 'Crashes', points: series('crashes', from, to) }, { label: 'Microsleeps', points: series('microsleeps', from, to) }], bars: true, min: 0, markers }),
+    out.push(chartCard('naps', 'Naps and sleepiness crashes', () => [
+      lineChart({ days, series: [{ label: 'Naps', points: series('nap_count', from, to) }, { label: 'Crashes', points: series('crashes', from, to) }], bars: true, min: 0, markers }),
       h('h4', { class: 'sub' }, 'Nap minutes per day'),
       lineChart({ days, series: [{ label: 'Nap minutes', points: series('nap_minutes', from, to) }], bars: true, min: 0, baseline: baselineValue('nap_minutes'), unit: 'min', markers }),
     ]));

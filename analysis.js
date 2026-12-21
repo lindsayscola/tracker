@@ -43,8 +43,6 @@ export function derivedEvening(date) {
     const sv = crashes.map((n) => num(n.severity)).filter((v) => v !== null);
     if (sv.length) out.crash_severity = Math.max(...sv);
   }
-  const micro = ql.filter((q) => q.kind === 'nap' && q.event === 'microsleep');
-  if (micro.length) { out.microsleep = 'yes'; out.micro_count = micro.length; }
   const cat = ql.filter((q) => q.kind === 'symptom' && q.event === 'cataplexy');
   if (cat.length) {
     out.cataplexy = 'yes';

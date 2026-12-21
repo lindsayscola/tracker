@@ -111,9 +111,6 @@ export const EVENING = [
     { id: 'crash_time', label: 'Time of crash', type: 'time', when: yes('crash') },
     { id: 'crash_minutes', label: 'How long did it last?', type: 'number', unit: 'min', chips: [10, 20, 30, 60, 90, 120], when: yes('crash'), good: 'down' },
     neg('crash_severity', 'Crash severity', 'Very mild', 'Very severe', { when: yes('crash') }),
-    { id: 'microsleep', label: 'Did you have any microsleeps?', type: 'yesno' },
-    { id: 'micro_count', label: 'Number of microsleeps', type: 'counter', when: yes('microsleep'), good: 'down' },
-    { id: 'micro_notes', label: 'Description (optional)', type: 'text', when: yes('microsleep'), optional: true },
   ] },
   { id: 'e_cog', title: 'Thinking and executive function', note: 'Tap N/A for anything you didn’t do today.', items: [
     ...COG_ITEMS,
