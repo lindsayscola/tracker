@@ -153,7 +153,7 @@ function onboardingView() {
   const st = settings();
   let name = st.name || '', start = st.startDate;
   return h('div', { class: 'page onboard' },
-    h('div', { class: 'ob-hero' }, h('div', { class: 'ob-mark', 'aria-hidden': 'true' }, '◐'), h('h1', null, 'Your treatment tracker'), h('p', { class: 'muted' }, 'A private place to track how Orzeyful is going, built for low-energy days.')),
+    h('div', { class: 'ob-hero' }, h('div', { class: 'ob-mark', 'aria-hidden': 'true' }, '◐'), h('h1', null, 'Orzeyful Tracker')),
     h('div', { class: 'card' },
       h('div', { class: 'q' }, h('div', { class: 'q-label' }, 'Your name (shown only on reports you export)'), h('input', { class: 'text-line', value: name, autocomplete: 'name', oninput: (e) => (name = e.target.value) })),
       h('div', { class: 'q' }, h('div', { class: 'q-label' }, 'Treatment start date'), h('input', { type: 'date', class: 'time-input', value: start, onchange: (e) => (start = e.target.value) }))),
