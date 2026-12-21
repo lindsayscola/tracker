@@ -135,7 +135,7 @@ export function quickLogView(kind, id) {
       f.push(Q('What happened?', choice(NAP_EVENTS, q.event, (v) => set('event', v))));
       if (q.event) {
         f.push(Q('How sleepy were you?', rating(sev10('Slightly', 'Irresistible'), q.severity, (v) => set('severity', v))));
-        f.push(dur(NAP_EVENT_IS_NAP.has(q.event) ? 'How long did you nap? (minutes)' : 'How long did it last? (minutes)'));
+        if (!NAP_EVENT_IS_NAP.has(q.event)) f.push(dur('How long did it last? (minutes)'));
         if (NAP_EVENT_IS_NAP.has(q.event))
           f.push(Q('How restorative was it?', rating({ type: 'rating', min: 1, max: 10, lo: 'Not restorative', hi: 'Fully restorative', good: 'up' }, q.restorative, (v) => set('restorative', v))));
         f.push(Q('Notes (optional)', textArea(q.notes, (v) => set('notes', v, true))));

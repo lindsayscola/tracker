@@ -27,8 +27,6 @@ export function derivedEvening(date) {
   if (naps.length) {
     out.napped = 'yes';
     out.nap_count = naps.length;
-    const mins = naps.map((n) => num(n.minutes)).filter((v) => v !== null);
-    if (mins.length) out.nap_minutes = mins.reduce((a, b) => a + b, 0);
     out.nap_type = [...new Set(naps.map((n) => NAP_KINDS[n.event]))];
     const r = mean(naps.map((n) => n.restorative));
     if (r !== null) out.nap_restorative = Math.round(r);

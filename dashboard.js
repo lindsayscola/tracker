@@ -167,8 +167,6 @@ export function dashboardView() {
     }));
     out.push(chartCard('naps', 'Naps and sleepiness crashes', () => [
       lineChart({ days, series: [{ label: 'Naps', points: series('nap_count', from, to) }, { label: 'Crashes', points: series('crashes', from, to) }], bars: true, min: 0, markers }),
-      h('h4', { class: 'sub' }, 'Nap minutes per day'),
-      lineChart({ days, series: [{ label: 'Nap minutes', points: series('nap_minutes', from, to) }], bars: true, min: 0, baseline: baselineValue('nap_minutes'), unit: 'min', markers }),
     ]));
     out.push(chartCard('cat', 'Cataplexy', () => [
       lineChart({ days, series: [{ label: 'Episodes', points: series('cat_count', from, to) }], bars: true, min: 0, baseline: baselineValue('cat_count'), markers }),

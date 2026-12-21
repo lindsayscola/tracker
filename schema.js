@@ -104,7 +104,6 @@ export const EVENING = [
     fn('energy_predictability', 'How predictable was your energy?', 'Completely unpredictable', 'Completely predictable'),
     { id: 'napped', label: 'Did you nap today?', type: 'yesno', core: true },
     { id: 'nap_count', label: 'Number of naps', type: 'counter', when: yes('napped'), good: 'down' },
-    { id: 'nap_minutes', label: 'Total nap time', type: 'number', unit: 'min', chips: [15, 20, 30, 45, 60, 90, 120], when: yes('napped'), good: 'down' },
     { id: 'nap_type', label: 'Were the naps…', type: 'multi', when: yes('napped'), options: [['optional', 'Optional'], ['planned', 'Planned'], ['necessary', 'Necessary'], ['irresistible', 'Irresistible']] },
     fn('nap_restorative', 'How restorative were the naps?', 'Not restorative', 'Fully restorative', { when: yes('napped') }),
     { id: 'crash', label: 'Did you have an unexpected sleepiness crash?', type: 'yesno' },
