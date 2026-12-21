@@ -225,7 +225,6 @@ export const BASELINE = [
   { id: 'b_day', title: 'Daytime sleepiness and fatigue', open: true, items: [
     ...pick(EVENING, ['day_sleepiness', 'phys_fatigue', 'mental_fatigue', 'afternoon_sleepiness', 'energy_predictability']),
     { id: 'b_naps_week', label: 'Typical number of naps per week', type: 'number', unit: 'naps/week' },
-    { id: 'b_nap_minutes', label: 'Typical length of a nap', type: 'number', unit: 'min', chips: [15, 20, 30, 45, 60, 90, 120] },
     { id: 'b_crashes_week', label: 'Unexpected sleepiness crashes per week', type: 'number', unit: 'per week' },
   ] },
   { id: 'b_cog', title: 'Thinking and executive function', items: pick(EVENING, COG_ITEMS.map((i) => i.id)) },
