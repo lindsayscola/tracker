@@ -1,7 +1,7 @@
 // One-page summary for the doctor, and the spreadsheet export.
 import { h, fmtNum, download, toast } from './ui.js';
 import { settings, get, store } from './db.js';
-import { METRICS, stats, seSummary } from './analysis.js';
+import { METRICS, stats, seSummary, usualTime } from './analysis.js';
 import { rangeChips, rangeDates, show } from './dashboard.js';
 import { today, startDate, fmtLong, fmtShort, treatmentDay, daysIn } from './dates.js';
 
@@ -16,9 +16,9 @@ export function summaryView() {
     const notes = ds.map((d) => [d, get('evening:' + d)?.v?.day_notes]).filter(([, t]) => t);
     const cell = (m, v) => (v === null ? '—' : m.kind === 'nights' ? `${fmtNum(v)} a week` : show(m, v));
     const rows = METRICS.map((m) => {
-      const s = stats(m, from, to);
-      return h('tr', null, h('td', null, m.label, m.note ? h('div', { class: 'fine' }, m.note) : null), h('td', { class: 'num' }, cell(m, s.base)),
-        h('td', { class: 'num' }, s.n === 0 ? '—' : m.kind === 'nights' ? `${s.sum} of ${s.n} nights` : show(m, s.mean)), h('td', { class: 'num' }, s.n));
+      const s = stats(m, from, to), at = usualTime(m, from, to);
+      return h('tr', null, h('td', null, m.label, m.note || at ? h('div', { class: 'fine' }, at ? `average time ${at}` : m.note) : null), h('td', { class: 'num' }, cell(m, s.base)),
+        h('td', { class: 'num' }, s.n === 0 ? '—' : m.kind === 'nights' ? `${s.sum} of ${s.n} ${m.word || 'night'}s` : show(m, s.mean)), h('td', { class: 'num' }, s.n));
     });
     const table = (heads, body) => h('table', { class: 'tbl r-tbl' }, h('thead', null, h('tr', null, heads.map((t, i) => h('th', { class: i ? 'num' : '' }, t)))), h('tbody', null, body));
     root.replaceChildren(

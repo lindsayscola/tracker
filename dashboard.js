@@ -1,6 +1,6 @@
 // Trends: one simple chart per thing you track.
 import { h, fmtNum } from './ui.js';
-import { METRICS, series, stats, seSummary } from './analysis.js';
+import { METRICS, series, stats, seSummary, usualTime } from './analysis.js';
 import { lineChart, heatStrip } from './charts.js';
 import { fmtHours } from './forms.js';
 import { today, addDays, startDate, daysIn } from './dates.js';
@@ -33,17 +33,19 @@ export function dashboardView() {
         h('div', { class: 'tr-stat' }, h('b', null, show(m, st.mean)), ` average over ${days(st.n, 'day')}`, st.base !== null ? ` · ${show(m, st.base)} before` : ''),
         ds.length > 1 ? lineChart({ title: m.label, days: ds, series: [{ label: m.label, points, rollPoints: series(m, addDays(from, -6), to) }], min: m.min ?? 0, max: m.max, bars: m.kind === 'count', baseline: st.base, unit: m.unit }) : null);
     });
-    const nights = METRICS.filter((m) => m.kind === 'nights').map((m) => {
-      const st = stats(m, from, to);
-      return st.n ? { label: m.label, sub: `${st.sum} of ${days(st.n, 'night')}`, binary: true, obs: series(m, from, to).filter((p) => p.v !== null) } : null;
+    const yesNo = (word) => METRICS.filter((m) => m.kind === 'nights' && (m.word || 'night') === word).map((m) => {
+      const st = stats(m, from, to), at = usualTime(m, from, to);
+      return st.n ? { label: m.label, sub: `${st.sum} of ${days(st.n, word)}${at ? `, around ${at}` : ''}`, binary: true, obs: series(m, from, to).filter((p) => p.v !== null) } : null;
     }).filter(Boolean);
+    const nights = yesNo('night'), falloff = yesNo('day');
     const se = seSummary(from, to);
-    const any = cards.some(Boolean) || nights.length || se.length;
+    const any = cards.some(Boolean) || nights.length || falloff.length || se.length;
     root.replaceChildren(
       h('header', { class: 'top plain' }, h('h1', null, 'Trends')),
       rangeChips(range, (v) => { range = v; draw(); }),
       ...(any ? [
         se.length ? h('div', { class: 'card' }, h('h3', null, 'Side effects'), heatStrip(se.map((s) => ({ label: s.label, sub: `${s.days} of ${days(s.n, 'day')}`, obs: s.obs })), ds)) : '',
+        falloff.length ? h('div', { class: 'card' }, h('h3', null, 'Fall-off'), heatStrip(falloff, ds)) : '',
         ...cards.filter(Boolean),
         nights.length ? h('div', { class: 'card' }, h('h3', null, 'Nights'), heatStrip(nights, ds)) : '',
         h('p', { class: 'fine' }, 'Days you didn’t fill in are left out, never counted as zero.'),

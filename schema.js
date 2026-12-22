@@ -23,6 +23,8 @@ export const MORNING = [
 
 export const EVENING = [
   rate('day_sleepiness', 'Sleepiness', 'None', 'High'),
+  { id: 'falloff', label: 'Afternoon or evening fall-off?', type: 'yesno' },
+  { id: 'falloff_time', label: 'Around what time?', type: 'time', when: (get) => get('falloff') === 'yes' },
   rate('brainfog', 'Brain fog', 'None', 'High'),
   rate('mood', 'Mood', 'Very low', 'Very good'),
   { id: 'cat_count', label: 'Cataplexy', type: 'count' },

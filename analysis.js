@@ -2,7 +2,7 @@
 // average carries its n (the number of days it is based on).
 import { get, all, settings } from './db.js';
 import { allSideEffects } from './schema.js';
-import { daysIn } from './dates.js';
+import { daysIn, fmtHM } from './dates.js';
 
 export const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 export const mean = (a) => { const x = a.filter((v) => num(v) !== null); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
@@ -46,14 +46,15 @@ const morning = (d) => get('morning:' + d);
 const evening = (d) => get('evening:' + d);
 const m = (id) => (d) => num(valueOf(morning(d), id));
 const e = (id) => (d) => num(valueOf(evening(d), id));
-const yes = (id) => (d) => { const v = valueOf(morning(d), id); return v === 'yes' ? 1 : v === 'no' ? 0 : null; };
+const yes = (id, rec = morning) => (d) => { const v = valueOf(rec(d), id); return v === 'yes' ? 1 : v === 'no' ? 0 : null; };
 const orLogs = (id, test) => (d) => e(id)(d) ?? (oldLogs(d, test).length || null);
 const perDay = (id) => (b) => (num(b[id]) === null ? null : b[id] / 7);
 const same = (id) => (b) => num(b[id]);
 
-// kind: line (1–10 or hours), count (per day), nights (share of nights)
+// kind: line (1–10 or hours), count (per day), nights (yes/no: share of nights, or of days)
 export const METRICS = [
   { id: 'day_sleepiness', label: 'Sleepiness', note: '1 none, 10 high', kind: 'line', min: 1, max: 10, get: e('day_sleepiness'), base: same('day_sleepiness') },
+  { id: 'falloff', label: 'Afternoon or evening fall-off', kind: 'nights', word: 'day', time: 'falloff_time', get: yes('falloff', evening), base: () => null },
   { id: 'brainfog', label: 'Brain fog', note: '1 none, 10 high', kind: 'line', min: 1, max: 10, get: e('brainfog'), base: same('brainfog') },
   { id: 'mood', label: 'Mood', note: '1 very low, 10 very good', kind: 'line', min: 1, max: 10, get: e('mood'), base: same('mood') },
   { id: 'hours', label: 'Hours slept', note: 'per night', kind: 'line', min: 0, unit: 'h', get: (d) => hoursSlept(morning(d)), base: same('sleep_hours') },
@@ -71,6 +72,15 @@ export function stats(metric, from, to) {
   const vals = series(metric, from, to).map((p) => p.v).filter((v) => v !== null);
   const b = get('baseline')?.v;
   return { mean: mean(vals), sum: vals.reduce((a, v) => a + v, 0), n: vals.length, base: b ? metric.base(b) : null };
+}
+
+// Average time of day for a yes/no item that also records a time, e.g. "3:15 pm" (null if none given).
+export function usualTime(metric, from, to) {
+  if (!metric.time) return null;
+  const at = daysIn(from, to).filter((d) => metric.get(d) === 1).map((d) => evening(d).v[metric.time]).filter(Boolean).map(mins);
+  if (!at.length) return null;
+  const t = Math.round(mean(at) / 5) * 5;
+  return fmtHM(`${Math.floor(t / 60) % 24}:${t % 60}`);
 }
 
 export function rolling(points, win = 7, minN = 3) {
