@@ -34,7 +34,7 @@ export function lineChart(opts) {
 
   if (opts.baseline !== null && opts.baseline !== undefined) {
     svg.append(s('line', { x1: M.l, x2: W - M.r, y1: y(opts.baseline), y2: y(opts.baseline), class: 'baseline' }));
-    svg.append(s('text', { x: W - M.r, y: y(opts.baseline) - 4, class: 'axis base-label', 'text-anchor': 'end' }, `Baseline ${fmtNum(opts.baseline)}`));
+    svg.append(s('text', { x: W - M.r, y: y(opts.baseline) - 4, class: 'axis base-label', 'text-anchor': 'end' }, `Before ${fmtNum(opts.baseline)}`));
   }
 
   // markers for context / notes
@@ -111,21 +111,23 @@ function roundedTop(x, y, w, hgt, r) {
 // Severity strip: one row per symptom, one cell per day. Empty outline = no entry.
 export function heatStrip(rows, days) {
   const cell = Math.max(3, Math.min(14, 250 / days.length));
-  const labelW = 0;
   const wrap = h('div', { class: 'heat' });
   for (const r of rows) {
     const map = Object.fromEntries(r.obs.map((o) => [o.d, o.v]));
     const svg = s('svg', { viewBox: `0 0 ${days.length * cell} ${cell}`, class: 'heat-row', preserveAspectRatio: 'none', role: 'img', 'aria-label': r.label });
     days.forEach((d, i) => {
       const v = map[d];
-      const t = s('title', {}, `${fmt(d)}: ${v === undefined ? 'no entry' : v === 0 ? 'not experienced' : 'severity ' + v}`);
-      const rect = s('rect', { x: i * cell + 0.5 + labelW, y: 0.5, width: cell - 1.5, height: cell - 1, rx: 1.5, class: v === undefined ? 'cell-missing' : v === 0 ? 'cell-zero' : 'cell-sev', style: v > 0 ? `fill-opacity:${0.25 + (v / 10) * 0.75}` : null }, t);
+      const had = v !== undefined && v !== 0;
+      const strength = r.binary ? 1 : typeof v === 'number' ? 0.25 + (v / 10) * 0.75 : 0.5;
+      const t = s('title', {}, `${fmt(d)}: ${v === undefined ? 'no entry' : !had ? 'no' : r.binary || v === 'yes' ? 'yes' : 'severity ' + v}`);
+      const rect = s('rect', { x: i * cell + 0.5, y: 0.5, width: cell - 1.5, height: cell - 1, rx: 1.5, class: v === undefined ? 'cell-missing' : !had ? 'cell-zero' : 'cell-sev', style: had ? `fill-opacity:${strength}` : null }, t);
       svg.append(rect);
     });
     wrap.append(h('div', { class: 'heat-line' }, h('div', { class: 'heat-label' }, r.label, r.sub ? h('span', { class: 'muted' }, ' ' + r.sub) : null), svg));
   }
+  const binary = rows.every((r) => r.binary);
   wrap.append(h('div', { class: 'heat-legend' },
-    h('span', null, h('i', { class: 'sw missing' }), 'No entry'), h('span', null, h('i', { class: 'sw zero' }), 'Not experienced'),
-    h('span', null, h('i', { class: 'sw lo' }), 'Mild'), h('span', null, h('i', { class: 'sw hi' }), 'Severe')));
+    h('span', null, h('i', { class: 'sw missing' }), 'No entry'), h('span', null, h('i', { class: 'sw zero' }), 'No'),
+    binary ? h('span', null, h('i', { class: 'sw hi' }), 'Yes') : [h('span', null, h('i', { class: 'sw lo' }), 'Mild'), h('span', null, h('i', { class: 'sw hi' }), 'Severe')]));
   return wrap;
 }

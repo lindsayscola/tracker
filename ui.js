@@ -34,56 +34,31 @@ export const fmtNum = (v, d = 1) => (v === null || v === undefined ? '—' : (Ma
 // ---------- controls ----------
 // Every control calls onChange(newValue). undefined = cleared (missing data).
 
-export function rating(item, value, onChange, opts = {}) {
+export function rating(item, value, onChange) {
   const nums = [];
-  for (let i = Math.max(1, item.min); i <= item.max; i++) nums.push(i);
-  const isNum = typeof value === 'number';
-  const btn = (n) => h('button', {
-    type: 'button', class: 'rate-btn' + (value === n ? ' on' : ''), 'aria-pressed': value === n ? 'true' : 'false',
-    'aria-label': `${n}${item.lo && n === item.min ? ' ' + item.lo : ''}${item.hi && n === item.max ? ' ' + item.hi : ''}`,
-    onclick: () => onChange(value === n ? undefined : n),
-  }, n);
-  const band = isNum ? bandLabel(item, value) : '';
+  for (let i = item.min; i <= item.max; i++) nums.push(i);
+  const band = bandLabel(item, value);
   return h('div', { class: 'rating' },
-    item.min === 0 ? h('button', { type: 'button', class: 'zero-btn' + (value === 0 ? ' on' : ''), onclick: () => onChange(value === 0 ? undefined : 0) }, item.sev ? '0 · Not experienced' : `0 · ${item.lo}`) : null,
-    h('div', { class: 'anchors' }, h('span', null, item.min === 0 ? (item.sev ? '1 · Very mild' : '1 · Slight') : `${item.min} · ${item.lo}`), h('span', null, `${item.max} · ${item.hi}`)),
-    h('div', { class: 'rate-grid' }, nums.map(btn)),
-    (isNum || item.na || opts.unknown || value === 'na' || value === 'unk') && h('div', { class: 'rating-foot' },
-      h('span', { class: 'band' }, isNum ? `${value}${band ? ' · ' + band : ''}` : value === 'na' ? 'Not applicable' : value === 'unk' ? 'Unknown' : ''),
-      h('span', { class: 'chips-inline' },
-        item.na ? h('button', { type: 'button', class: 'chip sm' + (value === 'na' ? ' on' : ''), onclick: () => onChange(value === 'na' ? undefined : 'na') }, 'N/A') : null,
-        opts.unknown ? h('button', { type: 'button', class: 'chip sm' + (value === 'unk' ? ' on' : ''), onclick: () => onChange(value === 'unk' ? undefined : 'unk') }, 'Don’t know') : null,
-      )),
-  );
+    h('div', { class: 'anchors' }, h('span', null, `${item.min} · ${item.lo}`), h('span', null, `${item.max} · ${item.hi}`)),
+    h('div', { class: 'rate-grid' }, nums.map((n) => h('button', {
+      type: 'button', class: 'rate-btn' + (value === n ? ' on' : ''), 'aria-pressed': value === n ? 'true' : 'false',
+      onclick: () => onChange(value === n ? undefined : n),
+    }, n))),
+    band ? h('div', { class: 'band' }, band) : null);
 }
 
-export function counter(value, onChange) {
-  const n = typeof value === 'number' ? value : null;
+// Shows 0 until changed.
+export function stepper(value, onChange, label) {
+  const n = typeof value === 'number' ? value : 0;
   return h('div', { class: 'counter' },
-    h('button', { type: 'button', class: 'cnt-btn', 'aria-label': 'Decrease', onclick: () => onChange(n === null ? 0 : Math.max(0, n - 1)) }, '−'),
-    h('div', { class: 'cnt-val' + (n === null ? ' empty' : '') }, n === null ? '–' : n),
-    h('button', { type: 'button', class: 'cnt-btn', 'aria-label': 'Increase', onclick: () => onChange(n === null ? 1 : n + 1) }, '+'),
-    n === null ? h('button', { type: 'button', class: 'chip', onclick: () => onChange(0) }, 'None (0)') : h('button', { type: 'button', class: 'link-btn', onclick: () => onChange(undefined) }, 'Clear'),
-  );
+    h('button', { type: 'button', class: 'cnt-btn', 'aria-label': `${label}: one less`, onclick: () => onChange(Math.max(0, n - 1)) }, '−'),
+    h('div', { class: 'cnt-val' + (typeof value === 'number' ? '' : ' empty') }, n),
+    h('button', { type: 'button', class: 'cnt-btn', 'aria-label': `${label}: one more`, onclick: () => onChange(n + 1) }, '+'));
 }
 
 export function yesno(value, onChange) {
   return h('div', { class: 'pills two' },
     ['yes', 'no'].map((v) => h('button', { type: 'button', class: 'pill' + (value === v ? ' on' : ''), onclick: () => onChange(value === v ? undefined : v) }, v === 'yes' ? 'Yes' : 'No')));
-}
-
-export function choice(options, value, onChange, vertical) {
-  return h('div', { class: 'pills' + (vertical ? ' vertical' : '') },
-    options.map(([v, label]) => h('button', { type: 'button', class: 'pill' + (value === v ? ' on' : ''), onclick: () => onChange(value === v ? undefined : v) }, label)));
-}
-
-export function multi(options, value, onChange) {
-  const set = new Set(value || []);
-  return h('div', { class: 'pills' },
-    options.map(([v, label]) => h('button', {
-      type: 'button', class: 'pill' + (set.has(v) ? ' on' : ''), 'aria-pressed': set.has(v) ? 'true' : 'false',
-      onclick: () => { set.has(v) ? set.delete(v) : set.add(v); onChange(set.size ? [...set] : undefined); },
-    }, label)));
 }
 
 export function numberInput(item, value, onChange) {
@@ -98,18 +73,12 @@ export function numberInput(item, value, onChange) {
   );
 }
 
-export function timeInput(value, onChange) {
-  return h('div', { class: 'num-row' },
-    h('input', { type: 'time', class: 'time-input', value: value || '', onchange: (e) => onChange(e.target.value || undefined) }),
-    value ? h('button', { type: 'button', class: 'link-btn', onclick: () => onChange(undefined) }, 'Clear') : null);
-}
-
-export function dateInput(value, onChange) {
-  return h('input', { type: 'date', class: 'time-input', value: value || '', onchange: (e) => onChange(e.target.value || undefined) });
+export function timeInput(value, onChange, label) {
+  return h('input', { type: 'time', class: 'time-input', 'aria-label': label, value: value || '', onchange: (e) => onChange(e.target.value || undefined) });
 }
 
 export function textArea(value, onChange, placeholder = '') {
-  const ta = h('textarea', { class: 'text-input', rows: 2, placeholder: placeholder || 'Type, or tap the 🎤 on your keyboard to dictate', oninput: (e) => { autosize(e.target); onChange(e.target.value || undefined, true); } });
+  const ta = h('textarea', { class: 'text-input', rows: 2, placeholder: placeholder, oninput: (e) => { autosize(e.target); onChange(e.target.value || undefined, true); } });
   ta.value = value || '';
   requestAnimationFrame(() => autosize(ta));
   return ta;
@@ -122,8 +91,6 @@ export function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
-
-export function card(...kids) { return h('div', { class: 'card' }, ...kids); }
 
 export function download(filename, text, type = 'text/plain') {
   const blob = new Blob([text], { type });

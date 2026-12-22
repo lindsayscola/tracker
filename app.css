@@ -40,7 +40,9 @@ button:disabled { opacity: .45; cursor: default; }
 .saved.flash { color: var(--ok); }
 
 /* home */
-.home-head { padding: 18px 2px 14px; }
+.home-head { padding: 18px 2px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+.gear, .past-link { display: inline-flex; align-items: center; min-height: 44px; }
+.past-link { display: flex; padding: 0 2px; }
 .hh-date { color: var(--ink2); font-size: 15px; }
 .hh-day { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
 .hh-day span { color: var(--ink2); font-weight: 500; font-size: 22px; }
@@ -308,3 +310,24 @@ details.mini > summary { cursor: pointer; padding: 10px 0; font-weight: 600; col
 }
 
 .page.ql > .q { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin: 10px 0; }
+
+/* v2 */
+.checkin .counter { flex-wrap: nowrap; gap: 6px; flex: none; }
+.checkin .cnt-btn { width: 48px; height: 48px; }
+.checkin .cnt-val { min-width: 36px; font-size: 24px; }
+.hours { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 4px 0 14px; }
+.se-chosen { margin-top: 16px; }
+.se-detail .se-name { margin-bottom: 6px; }
+.band { margin-top: 6px; }
+.add-row { display: flex; gap: 8px; margin: 10px 0; }
+.add-row .text-line { flex: 1; min-width: 0; }
+.tr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tr-head .muted { font-size: 13.5px; }
+.tr-stat { font-size: 14.5px; color: var(--ink2); margin-bottom: 8px; }
+.tr-stat b { color: var(--ink); font-size: 22px; }
+.tbl th.num { text-align: right; }
+.range-row .chip { min-height: 44px; }
+.r-tbl .fine { margin: 0; font-size: 11.5px; line-height: 1.3; }
+.r-tbl td { padding-top: 5px; padding-bottom: 5px; }
+.checkin .link-btn { display: block; min-height: 44px; }
+.se-group-title { font-size: 14px; color: var(--ink2); }

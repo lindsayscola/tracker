@@ -21,9 +21,9 @@ support and Home Screen install on iPhone. After hosting: open the URL in Safari
 Add to Home Screen. Back up regularly from Settings.
 
 ## Code map
-- `schema.js`: every question, scale, label and option
-- `analysis.js`: averages, comparisons, side-effect status rules, urinary stats, safety flags
-- `forms.js` / `checkins.js`: check-in and quick-log screens
-- `dashboard.js` / `charts.js`: progress dashboard (hand-built SVG charts)
-- `report.js`: physician reports, narrative, CSV export
-- `settings.js`: reminders (.ics), customization, backup / restore / delete
+- `schema.js`: every question and side effect
+- `analysis.js`: averages, hours slept, reading entries from the first version
+- `forms.js` / `checkins.js`: morning, evening and "before Orzeyful" screens
+- `dashboard.js` / `charts.js`: Trends
+- `report.js`: one-page doctor summary, spreadsheet export
+- `settings.js`: reminders (.ics), backup / restore / delete
